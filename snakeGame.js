@@ -2,7 +2,7 @@
 const CANVAS = document.getElementById("gameboard");
 const CTX = CANVAS?.getContext("2d");
 const CANVAS_SIZE = CANVAS?.width;
-const TOTAL_SLOT = 20;
+const TOTAL_SLOT = 10;
 const TILE_SIZE = CANVAS_SIZE / TOTAL_SLOT;
 let globalSnake = [{ x: 3, y: 1 }];
 let isGaming = false;
@@ -10,6 +10,7 @@ let isStop = false;
 let isWin = false;
 let isWating = false;
 let refreshRate = 300;
+let latestRefreshRate = 300;
 let gameInterval = null;
 let currentDirection = "RIGHT";
 let presetDirection = "RIGHT";
@@ -95,7 +96,7 @@ function drawFood() {
     return;
   }
 
-  const FOOD_FRAME = 4;
+  const FOOD_FRAME = 7;
   const FOOD_FILLING = TILE_SIZE - FOOD_FRAME * 2;
   const foodX = foodPosition.x * TILE_SIZE;
   const foodY = foodPosition.y * TILE_SIZE;
@@ -141,6 +142,11 @@ function isEating() {
   const head = globalSnake[0];
 
   if (head.x === foodPosition.x && head.y === foodPosition.y) {
+    updateRefreshRate();
+
+    clearInterval(gameInterval);
+    gameInterval = setInterval(gameControl, latestRefreshRate);
+
     foodPosition = newFood();
   } else {
     // console.log("before pop:", globalSnake);
@@ -152,9 +158,10 @@ function isEating() {
   drawFood();
 }
 
-function gameControl() {
+async function gameControl() {
   if (!isGaming) return;
 
+  await forgiveness();
   move();
   collisionChecking();
 
@@ -315,10 +322,34 @@ async function resumeGame() {
   }, refreshRate);
 }
 
+async function forgiveness() {
+  const head = globalSnake[0];
+
+  if (
+    (head.x === 0 && presetDirection === "LEFT") ||
+    (head.x === 20 && presetDirection === "RIGHT") ||
+    (head.y === 0 && presetDirection === "UP") ||
+    (head.y === 20 && presetDirection === "DOWN")
+  ) {
+    console.log("Dangerous!");
+
+    clearInterval(gameInterval);
+
+    await delay(300);
+
+    gameInterval = setInterval(gameControl, latestRefreshRate);
+  }
+}
+
 function collisionChecking() {
   const head = globalSnake[0];
 
-  if (head.x < 0 || head.x > 19 || head.y < 0 || head.y > 19) {
+  if (
+    head.x < 0 ||
+    head.x > TOTAL_SLOT - 1 ||
+    head.y < 0 ||
+    head.y > TOTAL_SLOT - 1
+  ) {
     console.log("colided!");
     resetGame();
   }
@@ -455,6 +486,14 @@ function controlHandler(event) {
   }
 }
 
+function updateRefreshRate() {
+  latestRefreshRate < 250
+    ? latestRefreshRate < 214
+      ? (latestRefreshRate = latestRefreshRate)
+      : (latestRefreshRate = latestRefreshRate - 2)
+    : (latestRefreshRate = latestRefreshRate - 8);
+  console.log(latestRefreshRate, "ms");
+}
 const btn = document.getElementById("btn1");
 btn?.addEventListener("click", (e) => {
   drawMap();
