@@ -6,17 +6,26 @@
     <title>Snake Game</title>
     <link rel="stylesheet" href="global.css" />
   </head>
-  <body>
+  <body style="position: relative">
     <div class="canvas-container">
       <div class="second-canvas-container">
-        <div class="third-canvas-container">
-          <canvas id="gameboard" width="400" height="400"></canvas>
-        </div>
+        <canvas id="gameboard" width="400" height="400"></canvas>
       </div>
     </div>
-    <div>
+    <div style="margin-top: 16px">
       <button id="btn1">Fill</button><button id="btn2">Clear</button
       ><button id="btn3">Test Draw</button>
+      <button id="btn4">Draw Food</button>
+      <button id="btn5">Move</button>
+      <button id="btn6">start</button>
+    </div>
+    <div id="GameOverBackground">
+      <div id="GameOverBoard">
+        <div class="controlPanel">
+          <button id="resume" class="controlPanelButton">Resume</button>
+          <button id="again" class="controlPanelButton">Again</button>
+        </div>
+      </div>
     </div>
     <script src="snakeGame.js"></script>
   </body>
