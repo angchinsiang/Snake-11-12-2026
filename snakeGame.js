@@ -58,12 +58,15 @@ function drawSnake() {
   ];
 
   globalSnake.forEach((segment, index) => {
-    if (index === 0) CTX.fillStyle = index === 0 ? "#4ade80" : "#22c55e";
+    CTX.fillStyle = index === 0 ? "#de4a5bff" : "#22c55e";
+    // if (index === 0) CTX.fillStyle = index === 0 ? "#4ade80" : "#22c55e";
 
     const pixelX = TILE_SIZE * segment.x;
     const pixelY = TILE_SIZE * segment.y;
 
     CTX.fillRect(pixelX + 1, pixelY + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+
+    // console.log(segment.x, segment.y);
   });
 }
 
@@ -324,20 +327,46 @@ async function resumeGame() {
 
 async function forgiveness() {
   const head = globalSnake[0];
+  let isDangerous = false;
+
+  globalSnake.some((segment, index) => {
+    if (index === 0) return false;
+    if (
+      (segment.x === head.x + 1 &&
+        segment.y === head.y &&
+        presetDirection === "RIGHT") ||
+      (segment.x === head.x - 1 &&
+        segment.y === head.y &&
+        presetDirection === "LEFT") ||
+      (segment.x === head.x &&
+        segment.y === head.y + 1 &&
+        presetDirection === "DOWN") ||
+      (segment.x === head.x - 1 &&
+        segment.y === head.y - 1 &&
+        presetDirection === "UP")
+    ) {
+      console.log("Dangerous!");
+      isDangerous = true;
+      return true;
+    }
+  });
 
   if (
     (head.x === 0 && presetDirection === "LEFT") ||
-    (head.x === 20 && presetDirection === "RIGHT") ||
+    (head.x === TOTAL_SLOT - 1 && presetDirection === "RIGHT") ||
     (head.y === 0 && presetDirection === "UP") ||
-    (head.y === 20 && presetDirection === "DOWN")
+    (head.y === TOTAL_SLOT - 1 && presetDirection === "DOWN") ||
+    isDangerous
   ) {
     console.log("Dangerous!");
 
     clearInterval(gameInterval);
 
-    await delay(300);
+    await delay(700);
 
     gameInterval = setInterval(gameControl, latestRefreshRate);
+
+    isDangerous = false;
   }
 }
 
@@ -376,6 +405,8 @@ function resetGame() {
   isGaming = false;
   isStop = false;
   isWating = false;
+
+  latestRefreshRate = refreshRate;
 
   presetDirection = "RIGHT";
 
